@@ -7,31 +7,36 @@ runs:
         if: env.VPNHIDE_ENABLE == 'true'
         shell: bash
         run: |
-          cd $GITHUB_WORKSPACE/device_kernel/
-          git clone https://github.com/soranerai/vpnhide_next_backend /tmp/vpnhide
+          cd "$GITHUB_WORKSPACE/device_kernel/"
 
-          chmod +x /tmp/vpnhide/kpatch/scripts/apply.sh
+          # Patch only if the VPNHIDE symbol is not already defined in any Kconfig
+          if ! grep -rqsE --include='Kconfig*' '^config[[:space:]]+VPNHIDE[[:space:]]*$' . ; then
 
-          if [[ "${{ env.KERNEL_VERSION }}" == "5.4" ]]; then
-            echo "[+] Detected kernel 5.4"
-            /tmp/vpnhide/kpatch/scripts/apply.sh . android12-5.4
+            # Clean up any leftover directory before cloning
+            rm -rf vpnhide
+            git clone --depth=1 https://github.com/soranerai/vpnhide_next_backend.git vpnhide
+            chmod +x vpnhide/kpatch/scripts/apply.sh
+
+            KVER="${{ env.KERNEL_VERSION }}"
+
+            case "$KVER" in
+              5.4)
+                ./vpnhide/kpatch/scripts/apply.sh . android12-5.4
+                ;;
+              4.19|4.14|4.9)
+                ./vpnhide/kpatch/scripts/apply.sh . "upstream-$KVER"
+                ;;
+              *)
+                echo "[-] Kernel version $KVER not supported!"
+                exit 1
+                ;;
+            esac
+
+            # Enable the config flag in the target defconfig
             echo "CONFIG_VPNHIDE=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
-            echo "[+] Patched VPNHide for your kernel 5.4 successfully."
-          elif [[ "${{ env.KERNEL_VERSION }}" == "4.19" ]]; then
-            echo "[+] Detected kernel 4.19"
-            /tmp/vpnhide/kpatch/scripts/apply.sh . android-4.19
-            echo "CONFIG_VPNHIDE=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
-            echo "[+] Patched VPNHide for your kernel 4.19 successfully."
-          elif [[ "${{ env.KERNEL_VERSION }}" == "4.14" ]]; then
-            echo "[+] Detected kernel 4.14"
-            /tmp/vpnhide/kpatch/scripts/apply.sh . android-4.14
-            echo "CONFIG_VPNHIDE=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
-            echo "[+] Patched VPNHide for your kernel 4.14 successfully."
-          elif [[ "${{ env.KERNEL_VERSION }}" == "4.9" ]]; then
-            echo "[+] Detected kernel 4.9"
-            /tmp/vpnhide/kpatch/scripts/apply.sh . android-4.9
-            echo "CONFIG_VPNHIDE=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
-            echo "[+] Patched VPNHide for your kernel 4.9 successfully."
+
+            echo "[+] Patched VPNHide for your kernel successfully."
           else
-            echo "[-] Your kernel doesn't support this feature"
+
+            echo "[-] Kernel already has VPNHide embedded, skipped."
           fi
