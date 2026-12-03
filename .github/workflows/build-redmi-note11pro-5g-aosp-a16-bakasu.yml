@@ -141,6 +141,15 @@ jobs:
           sed -i '/^# CONFIG_THINLTO is not set$/d' ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
           echo "CONFIG_THINLTO=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
 
+      - name: 🩹 Patch inode_doinit_with_dentry (BakaSU)
+        run: |
+          cd $GITHUB_WORKSPACE/device_kernel
+          # Fix: Remove static from inode_doinit_with_dentry forward declaration
+          # Required by BakaSU for selinux_hide_auto.c to access this symbol
+          # Ref: https://bakasu.org/guide/manual-integrate#inode_doinit_with_dentry-required
+          sed -i 's/^static int inode_doinit_with_dentry(/int inode_doinit_with_dentry(/' security/selinux/hooks.c
+          echo "[+] Patched inode_doinit_with_dentry (removed static)"
+
       - name: 📚 Install UAPI Headers (xxKSU preinit)
         run: |
           cd $GITHUB_WORKSPACE/device_kernel
