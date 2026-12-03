@@ -55,7 +55,7 @@ jobs:
 
         - Specific device information: [Supported List](Supported_list.md).
         - The KernelSU version is for reference only. It is normal for the KernelSU version embedded in SUSFS to be lower.
-        - KernelSU by **xxKSU (backslashxx)** — use the xxKSU manager. Verified with [run 44862324974](https://github.com/Apihplays/Veux_susfs_kernel/actions/runs/44862324974).
+        - KernelSU by **xxKSU (RexxSU)** — use the xxKSU manager. Verified with [run 44862324974](https://github.com/Apihplays/Veux_susfs_kernel/actions/runs/44862324974).
         - Enabled: SUSFS v2.4.0 (inline hook), NoMount, xxKSU, ThinLTO, SUSFS device-fix patch, cmdline/banner/DTB parity with the nebula reference zip.
         - Not enabled: Re:Kernel, Baseband Guard (BBG), VPNHide, fgetpriority, KPM, Droidspaces.
 
@@ -96,7 +96,7 @@ jobs:
           git push --tags
 
           # Get KernelSU version using GitHub API (no clone needed)
-          KSU_XXKSU_VERSION=$(gh api repos/backslashxx/KernelSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...master --jq '.total_commits + 30000 - 80')
+          KSU_XXKSU_VERSION=$(gh api repos/RexxSU/KernelSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...master --jq '.total_commits + 30000 - 82')
           KSU_KOWSU_VERSION=$(gh api repos/KOWX712/KernelSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...master --jq '.total_commits + 30000')
           KSU_RESUKISU_VERSION=$(gh api repos/Baka-SU/BakaSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...main --jq '.total_commits + 30000 + 700')
 
@@ -104,7 +104,7 @@ jobs:
           echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
           echo "$RELEASE_NOTES" >> $GITHUB_ENV
           echo "[KernelSU-KowSU](https://t.me/kowsu_build) Version: $KSU_KOWSU_VERSION  " >> $GITHUB_ENV
-          echo "[KernelSU-xxksu](https://github.com/backslashxx/KernelSU/releases) Version: $KSU_XXKSU_VERSION  " >> $GITHUB_ENV
+          echo "[KernelSU-xxksu](https://github.com/RexxSU/KernelSU/releases) Version: $KSU_XXKSU_VERSION  " >> $GITHUB_ENV
           echo "[KernelSU-BakaSU](https://github.com/Baka-SU/BakaSU) Version: $KSU_RESUKISU_VERSION  " >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
 
