@@ -95,13 +95,10 @@ jobs:
           git tag $NEW_TAG
           git push --tags
 
-          # Get KernelSU version
-          git clone -b master https://github.com/backslashxx/KernelSU.git KernelSU-xxksu
-          KSU_XXKSU_VERSION=$(cd KernelSU-xxksu && expr $(/usr/bin/git rev-list --count HEAD) + 30000 - 80)
-          git clone -b master https://github.com/KOWX712/KernelSU.git KernelSU-KowSU
-          KSU_KOWSU_VERSION=$(cd KernelSU-KowSU && expr $(/usr/bin/git rev-list --count HEAD) + 30000)
-          git clone -b main https://github.com/Baka-SU/BakaSU.git KernelSU-BakaSU
-          KSU_RESUKISU_VERSION=$(cd KernelSU-BakaSU && expr $(/usr/bin/git rev-list --count HEAD) + 30000 + 700)
+          # Get KernelSU version using GitHub API (no clone needed)
+          KSU_XXKSU_VERSION=$(gh api repos/backslashxx/KernelSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...master --jq '.total_commits + 30000 - 80')
+          KSU_KOWSU_VERSION=$(gh api repos/KOWX712/KernelSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...master --jq '.total_commits + 30000')
+          KSU_RESUKISU_VERSION=$(gh api repos/Baka-SU/BakaSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...main --jq '.total_commits + 30000 + 700')
 
           # Input release note
           echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
