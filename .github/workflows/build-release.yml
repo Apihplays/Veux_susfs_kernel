@@ -95,8 +95,9 @@ jobs:
           git tag $NEW_TAG
           git push --tags
 
-          # Get KernelSU version using GitHub API (no clone needed)
-          KSU_BAKASU_VERSION=$(gh api repos/Baka-SU/BakaSU/compare/4b825dc642cb6eb9a060e54bf8d69288fbee4904...main --jq '.total_commits + 30000 + 700')
+          # Get KernelSU version
+          git clone -b main https://github.com/Baka-SU/BakaSU.git KernelSU-BakaSU
+          KSU_BAKASU_VERSION=$(cd KernelSU-BakaSU && expr $(/usr/bin/git rev-list --count HEAD) + 30000 + 700)
 
           # Input release note
           echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
