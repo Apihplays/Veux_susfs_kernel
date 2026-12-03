@@ -1,4 +1,4 @@
-name: Build Xiaomi Redmi Note 11 Pro 5G (AOSP Based A16) BakaSU
+name: Build Xiaomi Redmi Note 11 Pro 5G (AOSP Based A16) xxKSU
 
 on:
   workflow_call:
@@ -40,7 +40,7 @@ env:
   KERNELSU_BRANCH : ""
 
   KERNELSU_AUTO_GET : "true" # if u want easy setting kernelsu, u can true.
-  KERNELSU_AUTO_FORK : "bakasu" # xxksu, rsuntk, next, bakasu and sukisu
+  KERNELSU_AUTO_FORK : "xxksu" # xxksu, rsuntk, next, bakasu and sukisu
 
   SUSFS_ENABLE : true
   SUSFS_FIXED : true
@@ -101,7 +101,7 @@ env:
 
 jobs:
   build-kernel:
-    name: Xiaomi Redmi Note 11 Pro 5G (AOSP Based A16) BakaSU
+    name: Xiaomi Redmi Note 11 Pro 5G (AOSP Based A16) xxKSU
     runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
     # container: archlinux/archlinux:latest # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
     env:
@@ -141,11 +141,11 @@ jobs:
           sed -i '/^# CONFIG_THINLTO is not set$/d' ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
           echo "CONFIG_THINLTO=y" >> ./arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}
 
-      - name: 📚 Install UAPI Headers (BakaSU preinit)
+      - name: 📚 Install UAPI Headers (xxKSU preinit)
         run: |
           cd $GITHUB_WORKSPACE/device_kernel
 
-          # BakaSU's preinit_runner.mk needs $(objtree)/usr/include/linux/unistd.h.
+          # xxKSU's preinit_runner.mk needs $(objtree)/usr/include/linux/unistd.h.
           # Installing it up-front avoids its nested `make -C $(srctree) O=$(objtree)`
           # call, which resolves srctree to `..` and fails on `find ../techpack`.
           #
